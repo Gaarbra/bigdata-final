@@ -1,0 +1,13 @@
+<!doctype html>
+<title>{{ title or "Twitter Clone" }}</title>
+<a href="/">Home</a> |
+<a href="/search">Search</a> |
+{% if session.id_users %}
+<a href="/create_message">New Message</a> |
+<a href="/logout">Logout ({{ session.username }})</a>
+{% else %}
+<a href="/login">Login</a> |
+<a href="/create_account">Create Account</a>
+{% endif %}
+<hr>
+{% block content %}{% endblock %}

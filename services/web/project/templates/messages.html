@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% if q is not none %}
+<form action="/search"><input name="q" value="{{ q }}"> <input type="submit" value="Search"></form>
+{% if suggestion %}<p>Did you mean <a href="/search?q={{ suggestion|urlencode }}">{{ suggestion }}</a>?</p>{% endif %}
+{% endif %}
+{% for r in rows %}
+<p><b>{{ r.author }}</b> {{ r.created_at }}<br>{{ r.text }}</p>
+{% endfor %}
+{% set base = "/search?q=" ~ (q|urlencode) ~ "&" if q else "/?" %}
+{% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}">Newer</a>{% endif %}
+{% if rows|length == 20 %}<a href="{{ base }}page={{ page + 1 }}">Older</a>{% endif %}
+{% endblock %}
