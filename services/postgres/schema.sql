@@ -62,7 +62,7 @@ CREATE TABLE tweet_media (id_tweets BIGINT, urls TEXT, type TEXT);
 CREATE TABLE words (word TEXT PRIMARY KEY);
 
 -- indexes for the routes
-CREATE INDEX tweets_created_at_idx ON tweets (created_at DESC);           -- /
+CREATE INDEX tweets_created_at_id_idx ON tweets (created_at DESC, id_tweets DESC); -- / (keyset)
 CREATE INDEX tweets_id_users_idx  ON tweets (id_users);                   -- joins
 CREATE INDEX tweets_tsv_rum_idx   ON tweets USING rum (tsv rum_tsvector_ops); -- /search
 CREATE INDEX words_trgm_idx       ON words USING gin (word gin_trgm_ops); -- spelling

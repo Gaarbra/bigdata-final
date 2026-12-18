@@ -7,7 +7,11 @@
 {% for r in rows %}
 <p><b>{{ r.author }}</b> {{ r.created_at }}<br>{{ r.text }}</p>
 {% endfor %}
-{% set base = "/search?q=" ~ (q|urlencode) ~ "&" if q else "/?" %}
-{% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}">Newer</a>{% endif %}
-{% if rows|length == 20 %}<a href="{{ base }}page={{ page + 1 }}">Older</a>{% endif %}
+{% if q is none %}
+{% if keyset %}<a href="/">Newest</a>{% endif %}
+{% if rows|length == 20 %}<a href="/?c={{ (rows|last).created_at.isoformat()|urlencode }}&i={{ (rows|last).id_tweets }}">Older</a>{% endif %}
+{% else %}
+{% if page > 1 %}<a href="/search?q={{ q|urlencode }}&page={{ page - 1 }}">Newer</a>{% endif %}
+{% if rows|length == 20 %}<a href="/search?q={{ q|urlencode }}&page={{ page + 1 }}">Older</a>{% endif %}
+{% endif %}
 {% endblock %}

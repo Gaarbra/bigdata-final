@@ -1,5 +1,6 @@
 import html
 import os
+from datetime import datetime
 
 import sqlalchemy
 from flask import Flask, redirect, render_template, request, session
@@ -19,14 +20,31 @@ def page():
 
 @app.route("/")
 def root():
+    # keyset pagination: "older" = rows strictly before the last row shown,
+    # (created_at, id_tweets) so ties on the timestamp are never skipped or repeated;
+    # {where} is one of two fixed strings, user values are always bound params
+    c, i = request.args.get("c", ""), request.args.get("i", "")
+    try:
+        after = (datetime.fromisoformat(c), int(i))
+    except ValueError:
+        after = None
+    sql = """
+        SELECT t.id_tweets, coalesce(u.screen_name, t.id_users::text) AS author,
+               t.created_at, t.text
+        FROM tweets t LEFT JOIN users u USING (id_users)
+        {where}
+        ORDER BY t.created_at DESC, t.id_tweets DESC
+        LIMIT 20
+    """
     with engine.connect() as conn:
-        rows = conn.execute(text("""
-            SELECT coalesce(u.screen_name, t.id_users::text) AS author, t.created_at, t.text
-            FROM tweets t LEFT JOIN users u USING (id_users)
-            ORDER BY t.created_at DESC
-            LIMIT 20 OFFSET :off
-        """), {"off": (page() - 1) * 20}).fetchall()
-    return render_template("messages.html", rows=rows, page=page(), q=None)
+        if after:
+            rows = conn.execute(text(sql.format(
+                where="WHERE (t.created_at, t.id_tweets) < (:c, :i)")),
+                {"c": after[0], "i": after[1]}).fetchall()
+        else:
+            rows = conn.execute(text(sql.format(where=""))).fetchall()
+    return render_template("messages.html", rows=rows, q=None,
+                           keyset=after is not None, page=1)
 
 
 @app.route("/login", methods=["GET", "POST"])
